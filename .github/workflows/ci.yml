@@ -1,0 +1,53 @@
+name: 🧪 CI - Build, Test and Lint
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  build-test-lint:
+    name: Build, Test and Lint
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v6
+      
+    - name: Setup Node.js 24
+      uses: actions/setup-node@v6
+      with:
+        node-version: 24
+        cache: 'npm'
+        
+    - name: Install dependencies
+      run: npm ci
+      
+    - name: Lint
+      id: lint
+      if: always()
+      run: npm run lint
+      
+    - name: Build
+      id: build
+      if: always()
+      run: npm run build
+      
+    - name: Run Tests with Coverage
+      id: tests
+      if: always()
+      run: npm run test:coverage
+
+    - name: Upload Coverage Reports
+      if: always()
+      uses: actions/upload-artifact@v5
+      with:
+        name: coverage-reports
+        path: coverage/
+        retention-days: 30
+        if-no-files-found: ignore
